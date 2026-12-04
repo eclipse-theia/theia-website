@@ -440,6 +440,11 @@ const categories = [
         title: 'Theia AI and AI-powered Theia IDE',
         resources: [
             {
+                title: 'Three Types of AI Features and Why They Need a Different Quality Assurance Focus',
+                url: 'https://eclipsesource.com/blogs/2026/11/26/three-types-of-ai-features-quality-assurance/',
+                type: 'article'
+            },
+            {
                 title: 'Building Agent-Native Engineering Tools with Theia',
                 url: 'https://youtu.be/9PWbFo9PkLQ',
                 type: 'video'
