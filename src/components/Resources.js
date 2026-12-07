@@ -375,8 +375,8 @@ const categories = [
         title: 'Topics related to Eclipse Theia',
         resources: [
             {
-                title: 'Hydranium: Growing Your Language Server into a Modeling Server',
-                url: 'https://youtu.be/I7E0FDjkGMA',
+                title: 'Introducing Hydranium: Growing Your Language Server into a Modeling Server',
+                url: 'https://eclipsesource.com/blogs/2026/12/03/introducing-hydranium/',
                 type: 'video'
             },
             {
@@ -445,8 +445,8 @@ const categories = [
                 type: 'article'
             },
             {
-                title: 'Building Agent-Native Engineering Tools with Theia',
-                url: 'https://youtu.be/9PWbFo9PkLQ',
+                title: 'Building Agent-Native Engineering Tools with Eclipse Theia',
+                url: 'https://eclipsesource.com/blogs/2026/11/24/building-agent-native-engineering-tools-theia/',
                 type: 'video'
             },
             {
@@ -455,8 +455,8 @@ const categories = [
                 type: 'video'
             },
             {
-                title: 'Eclipse Enclave: Frictionless and Safe AI Agents on Your Dev Machine',
-                url: 'https://youtu.be/WTpSEhJTNsw',
+                title: 'TheiaCon 2026: Frictionless and Safe AI Agents with Eclipse Enclave',
+                url: 'https://eclipsesource.com/blogs/2026/12/01/theiacon-2026-eclipse-enclave-talk/',
                 type: 'video'
             },
             {
@@ -694,6 +694,11 @@ const categories = [
     {
         title: 'AI Coding',
         resources: [
+            {
+                title: 'TheiaCon 2026: Frictionless and Safe AI Agents with Eclipse Enclave',
+                url: 'https://eclipsesource.com/blogs/2026/12/01/theiacon-2026-eclipse-enclave-talk/',
+                type: 'video'
+            },
             {
                 title: 'From AI Coding Training to Real AI Adoption: What We Learned Working with Engineering Teams',
                 url: 'https://eclipsesource.com/blogs/2026/11/12/from-ai-coding-training-to-real-ai-adoption/',
