@@ -22,6 +22,8 @@ The easiest way to get started is to use the [VS Code Extension Generator](https
 
 Since Theia 1.72, VS Code extensions delivered as **ECMAScript Modules** (ESM) are supported. Extensions whose entry point ends in `.mjs`, or whose `package.json` declares `"type": "module"`, are loaded via dynamic `import()`. The `import 'vscode'` resolution is wired up by an internal Node loader hook, so both CommonJS and named ESM imports (`import { commands, window } from 'vscode'`) work without any changes on the extension side. ESM-based built-ins such as the GitHub authentication extension load correctly out of the box.
 
+The ESM support above applies to the Node.js extension host. For a VS Code web extension, bundle the `browser` entry point as CommonJS. The plugin worker loads it with per-extension `module`, `exports`, and `require`; only `require('vscode')` is available at runtime, so bundle all other dependencies. In a browser-only deployment, secrets stored through the extension API are kept in memory and lost on reload. If your product sets a Content Security Policy for the plugin worker, see the [1.78.0 breaking changes](https://github.com/eclipse-theia/theia/blob/v1.78.0/CHANGELOG.md) for the worker-specific policy requirement.
+
 As an example, let's generate the hello world extension.
 
 ```bash

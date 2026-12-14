@@ -52,3 +52,5 @@ Theia plugins are a special type of VS Code extensions that only run in Eclipse 
 ## Headless Plugins
 
 Headless plugins are a special type of plugin that only runs in Eclipse Theia. They are very similar architecturally and otherwise to VS Code extensions, except that they run in the Node backend outside of the scope of any frontend connection. Therefore, they are suitable for extensibility use cases involving CLI interactions where there is no browser frontend and extension of common backend services defined for application-specific purposes. Accordingly, they are not provided with a default API for access to the backend Theia services but have access only to custom APIs published explicitly to them by the application to support the extensibility of its own backend services.
+
+Headless extension console messages respect the plugin host log level. If your integration imports `LoggerMainImpl`, use `@theia/plugin-ext/lib/main/common/logger-main`; it is no longer under `lib/main/browser`.

@@ -40,6 +40,7 @@ Learn more about the AI-powered Theia IDE:
     - [Reasoning](#reasoning)
 - [Current Agents in the Theia IDE](#current-agents-in-the-theia-ide)
     - [Theia Coder (Chat Agent)](#theia-coder-chat-agent)
+    - [The Theia Agent](#the-theia-agent)
     - [Universal (Chat Agent)](#universal-chat-agent)
     - [Orchestrator (Chat Agent)](#orchestrator-chat-agent)
     - [Command (Chat Agent)](#command-chat-agent)
@@ -111,7 +112,7 @@ Learn more about the AI-powered Theia IDE:
 
 ## Set-Up
 
-The quickest way through the set-up is the **Get started with AI** walkthrough. It is listed on the welcome page, can be started from the chat view or with the *Get Started with AI* command, and takes you through the seven things that have to be in place: what the AI features are and what using them costs, turning them on, connecting a language model, choosing a default agent, sending a first request, deciding how much agents may do on their own, and where to go from there. Each step ticks itself off once you have actually done it, so if you configured something earlier, you will find it already completed. The walkthrough disappears from the welcome page once you are through it and stays reachable via *Help: Open Walkthrough*.
+The quickest way through the set-up is the **Get started with AI** walkthrough. It is listed on the welcome page, can be started from the chat view or with the *Get Started with AI* command, and guides you through enabling AI, connecting a provider, setting up model aliases, choosing a default agent, sending a first request, and deciding which tools agents can use without asking. Configuration links open **AI Configuration** beside the walkthrough so you can keep both visible. Opening the links for model aliases or tool confirmations marks those steps complete. The walkthrough disappears from the welcome page once you are through it and stays reachable via *Help: Open Walkthrough*.
 
 <img src="../../ai-walkthrough-welcome-page.png" alt="Get started with AI walkthrough card on the welcome page of the Theia IDE" style="max-width: 525px">
 
@@ -213,6 +214,8 @@ Below is an overview of various Large Language Model (LLM) providers supported w
 </br>
 
 #### Proxy Configuration
+
+For general Theia backend requests, such as extension searches, `http.systemCertificates` adds OS-trusted certificates to Node's default certificates when enabled. Backend requests to `localhost`, its subdomains, and loopback IP addresses bypass the proxy. AI provider proxy settings are described below.
 
 All AI providers in the Theia IDE support HTTP proxy configuration. This is particularly useful in corporate environments where internet access is routed through a proxy. The proxy is resolved in the following order:
 
@@ -317,11 +320,13 @@ If you are building a downstream product on the Theia platform and want to inclu
 
 If you have a ChatGPT subscription, you can use the OpenAI models included in your plan without creating a separate OpenAI API key. The ChatGPT provider signs you in with your ChatGPT account and registers the models your plan grants with a `chatgpt/` prefix. They are offered alongside the API-key based `openai/` models described in the [OpenAI section](#openai-hosted-by-openai) and can be assigned to any agent in the [AI Configuration view](#ai-configuration).
 
-**Please note:** This integration is experimental. It relies on an undocumented ChatGPT endpoint that may change or stop working at any time without notice. The terms of your ChatGPT plan apply.
+**Please note:** This integration is experimental and the terms of your ChatGPT plan apply. The default Codex mode uses an undocumented endpoint that may change or stop working without notice.
+
+Set `ai-features.chatGpt.authenticationMode` in user settings to select `codex` (the default) or `oss` (official OpenAI OSS authentication). In OSS mode, enable token sharing during authorization to use the models available to your account. Only one account can be signed in at a time. Changing modes signs you out; switching back does not restore your previous sign-in.
 
 #### Signing In to ChatGPT
 
-To sign in, click the **Sign in with ChatGPT** status bar item or run the command **ChatGPT: Sign in**. The Theia IDE opens the OpenAI authorization page in your browser. After you have authorized the access, the browser hands the authorization code back to the Theia IDE via a local callback on `http://localhost:1455/auth/callback`. If the Theia backend does not run on the same machine as your browser (for example, in a remote setup), or if this port is already in use, you can instead paste the authorization code or the full redirect URL into the input box that the Theia IDE offers. The credentials are stored in your operating system's credential store and refreshed automatically.
+To sign in, click the **Sign in with ChatGPT** status bar item or run the command **ChatGPT: Sign in**. The Theia IDE opens the OpenAI authorization page in your browser. After you have authorized the access, the browser hands the authorization code back to the Theia IDE via a local callback on `http://localhost:1455/auth/callback`. If the Theia backend does not run on the same machine as your browser (for example, in a remote setup), or if this port is already in use, paste the full redirect URL into the input box that the Theia IDE offers. In OSS mode the URL must include `client_id`; a bare authorization code works only in Codex mode. The credentials are stored in your operating system's credential store and refreshed automatically.
 
 Once signed in, the status bar shows your account, and clicking it lets you sign out again. You can also run **ChatGPT: Sign out**, which removes the stored credentials. ChatGPT models can only be used while you are signed in; while you are signed out, the **Providers & Models** category of the AI Configuration view shows the provider as not signed in and offers a **Sign in with ChatGPT** action.
 
@@ -464,6 +469,8 @@ Once a key is configured, the available Gemini models are discovered from Google
 To connect to models hosted via [Ollama](https://ollama.com/), enter the corresponding URL, along with the available models, in the settings (as shown below).
 
 <img src="../../ollama-setting.png" alt="Ollama configuration in the Theia IDE" style="max-width: 525px">
+
+If Ollama takes longer to respond, increase `ai-features.ollama.requestTimeout`. The value is in milliseconds and defaults to `300000` (five minutes). Set it to `0` to disable the timeout.
 
 When using Ollama, it is advisable to check for the optimal settings and prompts for the specific model
 to be used. For example, the default context size for all Ollama models is 2048 tokens. Depending on
@@ -619,6 +626,10 @@ An AI assistant designed to assist software developers. This agent can access th
 The following video shows Theia Coder in action, including agent mode, plan mode with the Architect, task context, model aliases, and capabilities:
 
 <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/lxwe5l5dQqk?si=8ewufrRGOyqZWfM8" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+### The Theia Agent
+
+The **Theia Agent** is an experimental general-purpose chat agent. Select **Theia** in the agent picker or address it with `@Theia`. It uses the `default/code` model alias, follows project instructions in `AGENTS.md`, loads relevant skills, and can delegate parts of a task to specialist agents. Adding this agent does not change your default agent.
 
 ### Universal (Chat Agent)
 
@@ -940,6 +951,8 @@ Besides the "Show Chats..." dialog, the Theia IDE offers a dedicated **AI Sessio
 
 Expand a session to see the sub-sessions it delegated and collapse it again to keep the overview compact. Selecting a session reopens it in the chat view, which makes the Sessions view a convenient way to move between parallel lines of work without losing track of any of them. The view is part of the [AI First perspective](#ai-first-perspective), where it sits alongside the chat, but you can open it in any layout from the *View* menu.
 
+If `ai-features.chat.toolConfirmationTimeout` is set to a positive value, a session with a pending tool approval shows a countdown badge. The deadline continues while you switch chats. When multiple approvals are pending, the badge shows the earliest deadline.
+
 <img src="../../ai-session-view.png" alt="AI Sessions View in a Theia application" style="max-width: 525px" />
 
 ### AI First Perspective
@@ -1108,8 +1121,10 @@ Here are some example of the most frequently used variable, you can see the full
 - `#currentRelativeDirPath` – The directory path of the currently selected file
 - `#selectedText` – The currently highlighted text in the editor. Please note that this does not include the information from which file the selected text is coming from.
 - `#productName` – The name of the product/application you are working in. Resolves to the IDE's configured application name, which is useful when adopters white-label Theia under a different product name. The built-in agent prompts also use this variable so they refer to the actual product.
-- `#terminalCommand` – A command that was executed in the terminal together with its output. Without an argument it resolves to the last command in the most recently used terminal. With an integer argument (e.g. `#terminalCommand:2`) it resolves to the corresponding entry from the terminal's command history. When you type `#terminalCommand` and trigger the argument picker, the IDE shows a searchable list of recent commands so you can attach a specific one. This variable depends on the experimental command history of the integrated terminal. Enable `Terminal › Integrated: Enable Command History` for the best results; otherwise the variable falls back to the last 50 lines of the terminal buffer.
+- `#terminalCommand` – A command that was executed in the terminal together with its output. Without an argument it resolves to the last command in the most recently used terminal. With an integer argument (e.g. `#terminalCommand:2`) it resolves to the corresponding entry from the terminal's command history. When you type `#terminalCommand` and trigger the argument picker, choose a terminal and a command block to attach. The picker inserts a stable reference in the form `#terminalCommand:<terminal-id>/<block-id>`. This variable depends on the experimental command history of the integrated terminal. Enable `Terminal › Integrated: Enable Command History` for the best results; otherwise the variable falls back to the last 50 lines of the terminal buffer.
 - `#openEditors` – The list of files currently open in the editor area, in tab order and including notebooks and custom editors contributed by VS Code extensions. Useful to point an agent at what you are working on without attaching each file individually.
+
+To ask about a command directly from the integrated terminal, enable both experimental settings: `terminal.integrated.enableCommandHistory` and `terminal.integrated.enableCommandBlockActions`. Run a command, then open the ellipsis menu on its completed command block and choose **Ask AI about this Command** to bring the command and its output into chat. The same menu lets you copy the command or its output and jump to the start or end of the block.
 
 #### Open Editors in Agent Prompts
 
@@ -1288,7 +1303,9 @@ AI preferences are no longer shown in the regular Settings UI; links and deep-li
 
 The view behaves much like the Settings UI: individual settings are shown as rows with the appropriate control (toggle, select, number, list), and each row has a gear context menu to **Copy Setting ID** or **Reset Setting** back to its default. Structured settings that have no dedicated editor yet defer to `settings.json`.
 
-The **Agents** category lets you review and adapt agent-specific settings. Select an agent to review its properties:
+The **Agents** category lets you review and adapt agent-specific settings. Agent badges indicate status such as **Alpha**, and the **Default** badge shows which agent is used when you start a chat without choosing one. Search for a badge label to find matching agents. Change the default with `ai-features.chat.defaultChatAgent`.
+
+Select an agent to review its properties:
 
 - **Enable Agent**: Disabled agents will no longer be available in the chat or UI elements. Disabled agents also won't make any requests to LLMs.
 - **Edit Prompts**: Click "Edit" to open the prompt template editor, where you can customize the agent's prompts (see the section below). "Reset" will revert the prompt to its default.
@@ -1306,7 +1323,7 @@ Many agents are bound to a **model alias** instead of a concrete model ID, which
 - `default/summarize`: chat summarization, used for example when compacting a session.
 - `default/fast`: cheaper or faster models for sub-tasks that do not require deep reasoning, such as exploration, basic tool calling, command lookup, `AGENTS.md` maintenance and chat-session naming.
 
-Each alias lists one default model per provider (Anthropic, OpenAI, Google) and resolves to the first one that is available. Out of the box, `default/universal`, `default/code` and `default/summarize` resolve to Claude Opus 5.5 (`anthropic/claude-opus-5-5`), GPT-6.1 Sol (`openai/gpt-6.1-sol`) or Gemini 4 Argon (`google/gemini-4-argon`). `default/code-completion` uses Claude Sonnet 5.5 (`anthropic/claude-sonnet-5-5`) instead of Opus, and `default/fast` uses Claude Haiku 5.5 (`anthropic/claude-haiku-5-5`), GPT-6 Luna (`openai/gpt-6-luna`) or Gemini 3.8 Flash (`google/gemini-3.8-flash`). These defaults are refreshed regularly as providers release new models.
+Each built-in alias has a default model for each supported provider. Unless you choose a model yourself, Theia uses the first available default for that alias. The defaults can change as providers release new models.
 
 You can configure which concrete model each alias resolves to in the **Model Aliases** category. Any agent that names the alias in its language-model requirements will automatically pick up your selection.
 
@@ -1533,6 +1550,10 @@ The following demonstrations shows an example on how to use the delegate functio
 
 <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/FSxw3VGw8T4?si=Nu1iFAXGOFxycPsp" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
+## Repeated Tool Errors
+
+When a tool repeatedly returns the same error for the same request, the tool loop guard first asks the agent to re-read stale files, then asks whether to continue, and finally stops the repeated calls. Configure it with `ai-features.chat.toolLoopGuard.enabled`, `.refreshThreshold`, `.promptThreshold`, and `.failThreshold`. The thresholds default to 3, 4, and 5 errors respectively; use `0` for the prompt threshold to skip the prompt. The agent must actually re-read a stale file before it can write to it.
+
 ## Agent Skills (Alpha)
 
 Agent Skills provide a way to extend AI agents with reusable instructions and domain knowledge. Skills are defined in `SKILL.md` files that contain specialized guidance, workflows, or domain-specific knowledge that agents can leverage when responding to requests.
@@ -1547,6 +1568,10 @@ Skills allow you to:
 - Provide domain-specific knowledge to AI agents
 - Create consistent workflows that agents can follow
 - Share specialized instructions across your team
+
+The IDE discovers skills added to the default workspace and home skill directories while it is running, even if those directories did not exist at startup.
+
+Keep supporting files inside the skill directory and reference them from `SKILL.md` with relative paths such as `references/style-guide.md`. The agent can load them even when the skill is stored outside the workspace. Absolute paths and paths that leave the skill directory are not supported.
 
 ### Using Skills
 

@@ -18,6 +18,7 @@ This page explains how Workspace Trust works in the Theia IDE, how to grant or r
 - [What is Restricted in Restricted Mode](#what-is-restricted-in-restricted-mode)
     - [Tasks](#tasks)
     - [Debugging](#debugging)
+    - [Terminals](#terminals)
     - [Extensions and Plugins](#extensions-and-plugins)
     - [MCP Servers](#mcp-servers)
     - [AI Features](#ai-features)
@@ -80,6 +81,10 @@ Tasks defined in workspace configuration files (such as `.theia/tasks.json`) can
 
 Debug sessions cannot be started in an untrusted workspace. Debug configurations can launch arbitrary executables, run pre-launch tasks, and pass environment variables &mdash; all of which require trust. Trust the workspace to enable debugging.
 
+### Terminals
+
+Terminal processes wait until the workspace trust decision is known. In Restricted Mode, workspace and folder settings for integrated shells, shell arguments, profiles, default profiles, and external terminal executables are ignored. Your user settings still apply.
+
 ### Extensions and Plugins
 
 Theia honors the `capabilities.untrustedWorkspaces` field that VS Code extensions can declare in their manifest:
@@ -103,7 +108,7 @@ All AI features in the Theia IDE are gated by workspace trust. In Restricted Mod
 - The AI views and menus stay visible, but their functionality is disabled. The AI chat input shows a dedicated **AI Features are Restricted** message with a **Manage Workspace Trust** button that takes you straight to the trust dialog.
 - Inline AI code completion, the **Ask AI** code action, and other AI commands are inactive.
 - Workspace prompt templates (any `.prompttemplate` files under your configured workspace template directories) are **not** loaded, so an untrusted workspace cannot inject prompt fragments into agent system messages.
-- Workspace- and folder-scoped values of `ai-features.*` preferences are ignored altogether. This covers tool confirmation overrides (`ai-features.chat.toolConfirmation`), language model aliases (`ai-features.modelSettings.languageModelAliases`), agent settings (`ai-features.agentSettings`), the directories AI tools may read outside the workspace (`ai-features.workspaceFunctions.allowedExternalPaths`), and the allow- and deny-lists of the [shell execution tool](/docs/user_ai/#command-allowlist-and-denylist). The effective values fall back to your user or default settings, so an untrusted workspace cannot lower these guardrails. While the trust state is still being determined, the restricted values are used.
+- Workspace- and folder-scoped values of `ai-features.*` preferences are ignored altogether. This covers tool confirmation overrides (`ai-features.chat.toolConfirmation`), language model aliases (`ai-features.modelSettings.languageModelAliases`), agent settings (`ai-features.agentSettings`), the directories AI tools may read outside the workspace (`ai-features.workspaceFunctions.allowedExternalPaths`), and the allow- and deny-lists of the [shell execution tool](/docs/user_ai/#command-allowlist-and-denylist). User, session, and default values still apply, so an untrusted workspace cannot lower these guardrails. Workspace and folder values stay excluded while the trust state is unknown. Hover over **Restricted Mode** to see which settings were omitted.
 - External images embedded in AI chat markdown (e.g. images returned by an LLM as `<img src="https://...">`) are replaced with a `[External image blocked]` placeholder. Images you attach yourself or that come from tool calls (`data:` URIs) are always allowed.
 
 Granting trust re-enables everything immediately, without a reload. Revoking trust later disables the AI features again the same way.
@@ -121,7 +126,7 @@ For empty windows (no folder open), trust is controlled by the `security.workspa
 Workspace Trust exposes a small set of preferences. They live under `security.workspace.trust.*` and can be set in your user settings.
 
 | Setting | Default | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | `security.workspace.trust.enabled` | `true` | Master switch for the feature. When `false`, every workspace is unconditionally trusted and Restricted Mode is never entered. |
 | `security.workspace.trust.startupPrompt` | `once` | When to show the trust dialog on opening an untrusted folder. `always` shows it every time, `once` shows it on the first open and remembers the decision, `never` skips it (untrusted by default). |
 | `security.workspace.trust.emptyWindow` | `true` | Whether an empty window (no folder opened) is trusted by default. |

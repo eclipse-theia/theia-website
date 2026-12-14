@@ -39,6 +39,12 @@ and calls `start(portNumber)` on it.
 
 By default, the backend's express server also serves the code for the frontend.
 
+## Browser-only Applications
+
+The [browser-only example](https://github.com/eclipse-theia/theia/tree/master/examples/browser-only) runs without a Node.js backend. In browsers that support the File System Access API, users can open a local directory or add one to their workspace. The application remembers directory handles, but the browser can require users to grant access again after a reload. External file changes are detected when the browser supports `FileSystemObserver`.
+
+Browser-only applications can also store workspace files in the browser's Origin Private File System (OPFS). Custom `OPFSInitialization` implementations must provide `getBroadcastChannelName()` instead of `getBroadcastChannel()` when upgrading to Theia 1.78. If you customize the provider's write path, note that `OPFSFileSystemProvider.writeFile` now uses the worker's `writeFile` method rather than `open`/`write`/`close`.
+
 ## Separation By Platform
 
 In an extension's top folder we have an additional layer of folders to separate
