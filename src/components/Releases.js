@@ -73,12 +73,21 @@ heading-primary {
 
 const communityReleases = [
     {
-        name: 'Theia 1.77.x (2026-11) - planned',
+        name: 'Theia 1.79.x (2027-02) - planned',
+        releasedate: 'February 25th, 2027',
+        releasecandidatedate: 'January 28th, 2027',
+        technologiesin: 'TBD',
+        releaseanouncement: 'TBD',
+        frameworks: []
+    },
+    {
+        id: 'community-release-2026-11',
+        name: 'Theia 1.77.x (2026-11) - released',
         releasedate: 'November 26th, 2026',
         releasecandidatedate: 'November 05th, 2026',
         technologiesin: 'December 15th, 2026',
         releaseanouncement: 'December 17th, 2026',
-        announcementurl: '',
+        announcementurl: 'https://eclipsesource.com/blogs/2026/12/17/the-eclipse-theia-community-release-2026-11/',
         npmVersion: '1.77.1',
         npmUrl: 'https://www.npmjs.com/package/@theia/core/v/1.77.1',
         frameworks: [
@@ -1250,20 +1259,19 @@ const Releases = () => (
                 </div>
             </div>
         </header>
-        <div className='row'>
+        <div className='row' id='frameworks'>
             <h1 className='heading-primary'>Community Releases</h1>
         </div>
-        {communityReleases.map(({ name, frameworks, releasedate, releasecandidatedate, technologiesin, releaseanouncement, announcementurl, npmVersion, npmUrl }, i) => {
+        {communityReleases.map(({ id, name, frameworks, releasedate, releasecandidatedate, technologiesin, releaseanouncement, announcementurl, npmVersion, npmUrl }, i) => {
             return (
-                <section key={i} className="category row" id="frameworks">
+                <section key={i} className="category row" id={id}>
                     <h2 className="heading-secondary">{name}</h2>
                     <p>Community Release Candidate: <b>{releasecandidatedate}</b></p>
                     <p>Community Release Available: <b>{releasedate}</b></p>
                     <p>Compatible Technologies Listed: <b>{technologiesin}</b></p>
                     {npmVersion && <p>Latest npm version: <b>{npmUrl ? <a href={npmUrl}>{npmVersion}</a> : npmVersion}</b></p>}
-                    <p><a href={announcementurl}>Community Release Announcement</a>: <b>{releaseanouncement}</b></p>
-                    <br></br>
-                    <p><h3 className="heading-tertiary"><b>Compatible Technologies:</b></h3></p>
+                    <p>{announcementurl ? <a href={announcementurl}>Community Release Announcement</a> : 'Community Release Announcement'}: <b>{releaseanouncement}</b></p>
+                    {frameworks.length > 0 && <h3 className="heading-tertiary"><b>Compatible Technologies:</b></h3>}
                     {frameworks.map(
                         ({ title, url, version, icon, modules }, i) => {
                             return (
