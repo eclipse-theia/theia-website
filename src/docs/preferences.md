@@ -59,6 +59,10 @@ Preferences in Theia are organized into scopes from most general to most specifi
 
 When resolving a preference value, Theia searches from the most specific scope to the most general, returning the first value found.
 
+Preferences marked `restricted: true` ignore workspace and folder values until the workspace is trusted; user and session values still apply. Set `defaultRestricted: true` on a schema to restrict all of its preferences unless a property explicitly sets `restricted: false`. See [Workspace Trust](/docs/workspace_trust/).
+
+A settings file cannot override a preference whose schema disallows that scope. For example, a User-scoped preference is ignored in workspace and folder files. `PreferenceService.set` rejects a write to a disallowed scope, but you can still remove an existing value from that scope.
+
 ## Preference Files
 
 Preferences are stored as JSON files in the following locations:
@@ -534,6 +538,8 @@ The preference system architecture includes several important design considerati
 - **Type Safety**: `JSONValue` is used instead of `any` throughout the API for better type safety
 - **Valid Scopes**: The preference schema service has a concept of `validScopes` - in the backend, only `Default` and `User` scopes are valid
 - **Schema Conversion**: VS Code preference schemas must be converted to Theia format, as the schema system no longer extends IJSONSchema directly
+
+Preference transactions edit settings files through `FileService`, without depending on Monaco. For JSONC editing, import the `JSONCEditor` service from `@theia/core/lib/common/jsonc-editor`. Core binds it in the frontend and backend; extend `JSONCEditorImpl` if you need to customize it. The import from `@theia/preferences` is deprecated. If you customized `PreferenceTransaction`, replace dependencies on its Monaco model reference with file-based operations.
 
 ## Best Practices
 

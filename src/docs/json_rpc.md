@@ -14,6 +14,8 @@ We will use the task execution system as a small example of that.
 This works by creating a service exposed by the express framework and
 then connecting to that over a websocket connection.
 
+For remote filesystem integrations, clients that consume `RemoteFileSystemServer.readFileStream` directly must acknowledge received data with `notifyFileStreamDataReceived(handle, byteLength)`. The server pauses when its unacknowledged window fills, so custom clients that omit acknowledgments stall. The built-in remote filesystem client handles this automatically.
+
 ## Registering a service
 
 So the first thing you will want to do is expose your service so that the
@@ -60,6 +62,7 @@ export const ConnectionHandler = Symbol('ConnectionHandler');
 
 export interface ConnectionHandler {
     readonly path: string;
+    readonly independentOfShellEnvironment?: boolean;
     onConnection(connection: Channel): void;
 }
 ```
@@ -67,6 +70,8 @@ export interface ConnectionHandler {
 ``` typescript
 import { TaskClient, TaskServer, taskPath } from '../common/task-protocol';
 ```
+
+In Electron, frontend-opened backend channels wait for login-shell `PATH` resolution by default. If a startup service does not need the user's shell environment or start tools that depend on it, it can opt out with `{ independentOfShellEnvironment: true }` in its `RpcConnectionHandler` options. Backend startup contributions that launch tools before any frontend connects should await `ShellEnvironmentServer.whenResolved()` themselves. See the [1.78 migration guide](https://github.com/eclipse-theia/theia/blob/v1.78.0/doc/Migration.md) for Electron main-process considerations.
 
 The `task-protocol.ts` file contains the interfaces that the server and the
 client need to implement.
@@ -281,7 +286,6 @@ So again there's multiple things going on here what this does is that:
 
 So now instances of `TaskServer` are proxied over RPC to the
 backend's `TaskServer` object.
-
 
 ## Complete example
 

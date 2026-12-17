@@ -10,6 +10,12 @@ Every task is defined by a task configuration, which specifies among other prope
 Tasks in Eclipse Theia are structurally compatible with Visual Studio Code tasks.
 Similar to [Visual Studio Code](https://code.visualstudio.com/docs/editor/tasks), users can define tasks in a file named `tasks.json` file in the workspace or on user level.
 
+## Tasks Before Debugging
+
+Set `preLaunchTask` in your launch configuration to build or prepare an application before debugging it. A manual **Restart** saves changes, resolves the current launch configuration, and reruns its `preLaunchTask`. If that task fails, the session does not restart. Restarts requested by the debug adapter do not rerun the task.
+
+Use `"preLaunchTask": "${defaultBuildTask}"` in `launch.json` to run the default build task. Theia runs it automatically if there is exactly one default. If there are several, choose among them; if none is marked as default, choose among all available build tasks. In a multi-root workspace, the picker excludes tasks from folders other than the launch configuration's folder. Press `Esc` to cancel the launch.
+
 ## TaskProviders, TaskResolvers and TaskRunners
 
 In Eclipse Theia, tasks can also be provided from and executed by custom Theia extensions.

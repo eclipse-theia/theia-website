@@ -148,13 +148,19 @@ yarn build:electron
 yarn start:electron
 ```
 
-As of Theia 1.77, Theia is based on Electron 44. Electron applications built on Theia must declare the same `electron` version in their `devDependencies` as `@theia/electron` does, so update it whenever you upgrade Theia. Electron 44 requires macOS 13 (Ventura) or later and only provides 64-bit builds (x64 and arm64). On Linux, rebuilding the native modules for Electron 44 requires GCC 13 or later, or Clang. On distributions that ship an older GCC, such as Ubuntu 22.04, build with Clang instead:
+Theia 1.78 uses Electron 45.4.1. Electron applications built on Theia must declare the same `electron` version in their `devDependencies` as `@theia/electron` does, so check it whenever you upgrade Theia. Starting with Electron 44, the minimum macOS version is macOS 13 (Ventura), builds are 64-bit only (x64 and arm64), and rebuilding native modules on Linux requires GCC 13 or later, or Clang. On distributions that ship an older GCC, such as Ubuntu 22.04, build with Clang instead:
 
 ```bash
 CC=clang CXX=clang++ yarn build:electron
 ```
 
 With Electron 44, the clipboard is no longer accessible from the renderer process, so Theia reads it in the main process. As a consequence, the `readClipboard()` method of the Theia preload API and `ElectronClipboardService.readText()` are asynchronous and return a `Promise<string>`. If your extensions call them, adapt them accordingly. For other changes that may affect your application, see the Electron breaking changes for [43.0](https://www.electronjs.org/docs/latest/breaking-changes#planned-breaking-api-changes-430) and [44.0](https://www.electronjs.org/docs/latest/breaking-changes#planned-breaking-api-changes-440).
+
+### Upgrading a Custom Electron Application to Theia 1.78
+
+The main window now starts loading before the backend is listening. If you supply a custom preload script, expose `getBackendPort()` through `TheiaCoreAPI`. `ElectronMainApplicationContribution.onStart` now runs before backend startup, so don't assume the backend is listening in that hook. See the [Theia migration guide](https://github.com/eclipse-theia/theia/blob/v1.78.0/doc/Migration.md#electron-the-window-loads-before-the-backend-is-listening-18205) for details.
+
+If your application opens its own child windows or registers its own `onBeforeSendHeaders` listener, also review the [Electron 45 upgrade notes](https://github.com/eclipse-theia/theia/pull/18436) for changes to window sandboxing and frontend–backend authentication.
 
 ### Recent Workspaces in the Windows Jump List
 
@@ -182,7 +188,7 @@ If the two values differ, the jump list is only available on the task bar entry.
 
 ## Browser-Only Applications
 
-A browser-only application runs entirely in the browser, without a Theia backend. Everything that would normally happen on a server either runs in the frontend or is unavailable, and the file system is backed by the browser's Origin Private File System instead of a disk.
+A browser-only application runs entirely in the browser, without a Theia backend. It can store workspace files in the browser's Origin Private File System (OPFS). Since Theia 1.78, the browser-only example can also open local folders in browsers that support the File System Access API. See [Browser-only Applications in the architecture overview](/docs/architecture/#browser-only-applications).
 
 Since Theia 1.76.0 such applications can also run VS Code extensions, as long as those extensions are bundled into the application at build time. Installing extensions from Open VSX at runtime is not possible without a backend, so the Extensions view stays read-only and lists the bundled extensions as built-in.
 

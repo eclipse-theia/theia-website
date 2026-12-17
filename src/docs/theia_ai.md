@@ -132,6 +132,23 @@ Getting such agent implementations right typically requires a bit of prompt eval
 Also, if the underlying LLM supports it, structured output is a huge time saver, as this usually guarantees that the output follows a specific format and avoids coping with variations in your agent’s parsing logic.
 This guide is focussed on Theia AI and not about developing specific agents per se. If you need support building your own custom AI assistance, please get in contact with a service provider and browse our [resource section](/resources/#theia-ai).
 
+### Using the Theia Agent in a Custom Product
+
+The **Theia Agent** is experimental. Its implementation class is `TheiaAgent`, and both its ID and its display name are `Theia`. To offer the same starting behavior under your own product's name, contribute a separate agent with its own ID and display name rather than renaming the built-in agent.
+
+To hide the built-in agent, register a frontend [contribution filter](/docs/contribution_filter/) on both the `Agent` and `ChatAgent` contribution points. In `FilterContribution.registerContributionFilters`, use:
+
+```ts
+import { TheiaAgent } from '@theia/ai-ide/lib/browser/theia-agent';
+
+// Inside registerContributionFilters:
+registry.addFilters([Agent, ChatAgent], [contribution => contribution.constructor !== TheiaAgent]);
+```
+
+The exact-constructor check removes the built-in contribution without also removing subclasses. `ChatAgentService.unregisterChatAgent()` only removes agents registered programmatically, not contributions registered through dependency injection.
+
+Register your agent under both `Agent` and `ChatAgent`, as in the example above. You can reuse `theiaSystemPrompt` from `@theia/ai-ide/lib/browser/theia-prompt-template`: copy it with your own prompt ID and use that same ID in the agent's `prompts` entry and `systemPromptId` so customizations do not collide with the built-in prompt. The template uses `{{productName}}` rather than hard-coding Theia.
+
 ### Agent Modes
 
 Chat agents can define multiple operational modes that allow users to control how the agent responds. Modes enable agents to adjust their behavior based on user preferences, such as providing concise versus detailed responses or switching between different operational styles like "explain" versus "fix".
@@ -930,7 +947,7 @@ The GitHub Copilot Integration is provided by the `@theia/ai-copilot` package an
 
 The CLI is a prerequisite on the backend host rather than something the application ships, because it is a large platform-specific binary that a packaged application cannot execute from inside its own archive. A distribution that includes `@theia/ai-copilot` therefore has to either install the CLI next to itself and keep it extracted, or tell its users to run `npm install -g @github/copilot`. Users can point at a non-standard location with the `ai-features.copilot.executablePath` preference or the `COPILOT_CLI_PATH` environment variable of the backend; the lookup itself is `CopilotCliLocator` and can be rebound.
 
-`@github/copilot-sdk` is deliberately not a dependency of the extension. The CLI carries its own copy of the SDK, and `CopilotSdkLoader` loads it from the CLI that serves the requests, falling back to an installed `@github/copilot-sdk` when the CLI does not carry one.
+The Copilot SDK is deliberately not a dependency of the extension. The CLI carries its matching SDK next to its executable through version 1.0.84 and in its package cache starting with version 1.0.85. `CopilotSdkLoader` loads the SDK from the CLI that serves the requests. The CLI unpacks the SDK into its cache when run; the loader triggers this with `copilot --no-auto-update --version`. A separately installed `@github/copilot-sdk` is only a fallback when the CLI carries no SDK. It must match the CLI version because the SDK and CLI negotiate a protocol version.
 
 Because the CLI runs on the backend host with one process per frontend connection, the integration is not suitable for multi-user backend deployments, where every connected frontend would share a single identity.
 
@@ -958,28 +975,31 @@ The `ai-features.copilot.enabled` preference (default: `true`) can be set to `fa
 
 The `@theia/ai-chatgpt` package serves OpenAI models through the ChatGPT subscription of the signed-in user instead of an OpenAI API key. The models are registered as `chatgpt/<model>` and coexist with the API-key based `openai/<model>` models of `@theia/ai-openai`. The end-user view of the integration is described in [ChatGPT Subscription](/docs/user_ai/#chatgpt-subscription).
 
-Sign-in uses the OAuth 2.0 authorization code flow with PKCE against OpenAI. The authorization code is returned to a loopback listener that the Theia backend runs on `http://localhost:1455/auth/callback`; if that is not reachable, the user can paste the code instead. Tokens are kept in the operating system's credential store via the `KeyStoreService` and are never exposed to the frontend. Requests are sent to the ChatGPT endpoint `https://chatgpt.com/backend-api/codex`, which only supports the streaming Responses API and does not retain responses. The package reuses the Responses API implementation of `@theia/ai-openai` without modifying it.
+The backend supports two authentication modes, selected by the user preference `ai-features.chatGpt.authenticationMode`: `codex` (default) and `oss` (official OpenAI OSS authentication with token sharing). Both use OAuth 2.0 with PKCE. If the loopback callback is unreachable, users can paste the redirect URL; OSS requires the full URL including `client_id`. Tokens stay in the backend credential store via `KeyStoreService`.
 
-**Please note:** The integration is experimental and relies on an undocumented endpoint. OpenAI may change or remove endpoint access, authentication requirements, or supported features without notice. Adopters should evaluate these risks before including the package in their products.
+**Please note:** The integration is experimental, and Codex mode relies on an undocumented endpoint. OpenAI may change or remove endpoint access, authentication requirements, or supported features without notice. Adopters should evaluate these risks before including the package in their products.
 
 ### Default OAuth Client Configuration
 
-The default OAuth client ID used by `@theia/ai-chatgpt` belongs to OpenAI's Codex CLI; it is not a client registered by the Theia project. Adopters must evaluate whether using this client and the subscription endpoint is suitable for their application. To use your own registered OAuth client and matching callback configuration, rebind `ChatGptAuthServiceConfig` in a backend module that is loaded after the ChatGPT extension. All fields are required, so spread `DEFAULT_CHATGPT_AUTH_SERVICE_CONFIG` to override only selected values:
+The default OAuth client ID used by `@theia/ai-chatgpt` belongs to OpenAI's Codex CLI; it is not a client registered by the Theia project. Adopters must evaluate whether using this client and the subscription endpoint is suitable for their application. To use your own registered OAuth client and matching callback configuration, rebind `ChatGptCodexAuthServiceConfig` in a backend module that is loaded after the ChatGPT extension. Provide the client and callback configuration together:
 
 ```ts
 import { ContainerModule } from '@theia/core/shared/inversify';
-import { ChatGptAuthServiceConfig, DEFAULT_CHATGPT_AUTH_SERVICE_CONFIG } from '@theia/ai-chatgpt/lib/node/chatgpt-auth-service';
+import { ChatGptCodexAuthServiceConfig } from '@theia/ai-chatgpt/lib/node/chatgpt-codex-auth-service';
 
 export default new ContainerModule((bind, unbind, isBound, rebind) => {
-    rebind(ChatGptAuthServiceConfig).toConstantValue({
-        ...DEFAULT_CHATGPT_AUTH_SERVICE_CONFIG,
+    rebind(ChatGptCodexAuthServiceConfig).toConstantValue({
         clientId: 'your-registered-client-id',
-        keyStoreService: 'your-application-chatgpt'
+        callbackHost: 'localhost',
+        callbackPort: 1455,
+        callbackPath: '/auth/callback'
     });
 });
 ```
 
-Besides `clientId`, the configuration contains `callbackHost` (default `localhost`), `callbackPort` (`1455`), `callbackPath` (`/auth/callback`), `keyStoreService` (`theia-chatgpt`), and `keyStoreAccount` (`default`). The redirect URI is derived as `http://<callbackHost>:<callbackPort><callbackPath>` and must match the OAuth registration of your client; changing the local values does not register a new callback. Changing the key store identifiers selects a different credential entry and does not migrate existing credentials. For a fully custom authentication implementation, backend consumers can rebind the `ChatGptBackendAuthService` symbol from the same module.
+The redirect URI is derived as `http://<callbackHost>:<callbackPort><callbackPath>` and must match the OAuth registration of your client; changing the local values does not register a new callback.
+
+`ChatGptAuthServiceConfig` now configures OSS mode and requires an `agentName`. If you implement a custom authentication service, support mode selection and bind login operations to their `loginId`. See the [upstream migration guide](https://github.com/eclipse-theia/theia/blob/v1.78.0/doc/Migration.md) for changes to OAuth helpers and `ChatGptModel` overrides.
 
 ### Disabling the ChatGPT Integration
 
@@ -1126,11 +1146,9 @@ protected async isEnabled(): Promise<boolean> {
 }
 ```
 
-The service mirrors the familiar preference API with `get`, `inspect`, `set` and `update`, plus an `onDidChange` event and a `ready` promise you should await before the first read. The important difference is that reads are aware of [workspace trust](/docs/workspace_trust/): while the workspace is untrusted, and while the trust state is still being resolved, workspace- and folder-scoped values are suppressed and the user or default value is used instead. This prevents an untrusted workspace from loosening AI guardrails such as tool confirmation or the shell command allow-list. Writes are never trust-gated, so a deliberate user action can still store a value in the workspace scope.
+The service provides `get`, `inspect`, `set` and `update`, plus `onDidChange` and a `ready` promise. The built-in AI schemas use `defaultRestricted: true`, so workspace and folder values are omitted while the workspace is untrusted or its trust state is unknown. This applies to all readers, including `PreferenceService`; `TrustAwarePreferenceReader` is no longer needed. If startup code needs trusted workspace values, await `AiConfigurationService.ready` or listen for preference changes rather than relying on `PreferenceService.ready` alone.
 
-`onDidChange` also fires when the trust state changes, in which case no specific preference name is reported. Use `affectsPreference(key)` rather than comparing the name yourself, so your listener does not miss trust transitions. `inspect` additionally reports the `sourceScope` that produced the effective value, which is useful for showing users where a value comes from.
-
-Routing your own AI preferences through this service means they inherit this behavior automatically. If a preference genuinely has to be honored regardless of trust, read it via the `PreferenceService` and document why.
+`AiConfigurationChange.preferenceName` is always set. A trust transition emits one change per affected preference. `inspect` reports the `sourceScope` of the effective value. For your own AI preferences, declare restrictions in the [preference schema](/docs/preferences/#preference-scopes) rather than relying on the choice of service.
 
 ## Contributing AI Configuration Categories
 

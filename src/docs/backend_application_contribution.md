@@ -101,4 +101,4 @@ export class MyCustomEndpoint implements BackendApplicationContribution {
 }
 ```
 
-For more information on how to configure HTTP endpoints and handle events requests, please refer to the [Express API](https://expressjs.com/en/4x/api.html).
+Theia 1.78 uses [Express 5](https://expressjs.com/en/5x/api.html). If your contribution was written for Express 4, review wildcard routes and replace legacy response methods such as `res.send(status)` with `res.sendStatus(status)` or `res.status(status).send(body)`. See the [1.78 migration guide](https://github.com/eclipse-theia/theia/blob/v1.78.0/doc/Migration.md) for route syntax and other Express changes.

@@ -22,11 +22,17 @@ In Theia products that enable the [AI Registry](/docs/user_ai/#ai-registry), the
 
 <img src="../../extension-view-search-filter.png" alt="Extensions view filter menu allowing results to be narrowed by type" style="max-width: 350px" />
 
+## Workspace Recommendations
+
+Right-click an extension to **Add to Workspace Recommendations** or **Remove from Workspace Recommendations**. In a multi-root workspace, choose which folders or workspace file to update. These actions are not available for built-in extensions or when no workspace is open.
+
 ## Compatibility
 
 Every Theia version supports a specific VS Code extension API version, i.e. the extension API is fully provided by Theia until and including this VS Code version. In the Theia IDE, you can find the supported version in the about dialog (Menu "Help" => "About"). The [Open VSX Registry](https://open-vsx.org/) will automatically show compatible VS Code extensions only.
 
 Extensions not listed as compatible might still work in Theia, as newer API versions are usually already partially implemented. In this case, you can manually install the extension via a VSIX file and test if it works (Use the command "Extensions: Install from VSIX...").
+
+If a VSIX matches an already installed extension, Theia shows the installed and incoming versions and asks whether to replace it, even if the versions are the same. After replacing it, choose **Reload Window** to start using the new copy.
 
 Please note that a few parts of the VS Code extension API are only stubbed in Theia. Extensions will be installable, but some features might not work as expected.
 
