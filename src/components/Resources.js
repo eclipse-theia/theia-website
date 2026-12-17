@@ -375,9 +375,14 @@ const categories = [
         title: 'Topics related to Eclipse Theia',
         resources: [
             {
+                title: 'TheiaCon 2026: Hydranium, Growing Your Language Server into a Modeling Server',
+                url: 'https://eclipsesource.com/blogs/2026/12/15/hydranium-language-server-to-modeling-server/',
+                type: 'video'
+            },
+            {
                 title: 'Introducing Hydranium: Growing Your Language Server into a Modeling Server',
                 url: 'https://eclipsesource.com/blogs/2026/12/03/introducing-hydranium/',
-                type: 'video'
+                type: 'article'
             },
             {
                 title: 'IDE Architecture Then and Now',
@@ -461,7 +466,7 @@ const categories = [
             },
             {
                 title: 'AI Registry: A Vendor-Neutral Home for AI Agent Extensions',
-                url: 'https://youtu.be/rO3D1MVCcUY',
+                url: 'https://eclipsesource.com/blogs/2026/12/10/theiacon-2026-ai-registry/',
                 type: 'video'
             },
             {
